@@ -7,6 +7,8 @@ from reportlab.lib.units import cm
 import io
 from datetime import datetime
 
+from navibranding import Brand, ReportLabColors, CSS, HTML
+
 # ── Page config (must be the very first st.* call) ────────────────────────────
 st.set_page_config(page_title="Proposal Go / No-Go", layout="wide", page_icon="📋")
 
@@ -19,7 +21,7 @@ except Exception:
 try:
     BETA_EMAIL = st.secrets["BETA_EMAIL"]
 except Exception:
-    BETA_EMAIL = "hello@navisignal.app"
+    BETA_EMAIL = Brand.EMAIL
 
 # ── Init auth state ───────────────────────────────────────────────────────────
 if "authed" not in st.session_state:
@@ -29,18 +31,18 @@ if "authed" not in st.session_state:
 # PASSWORD GATE
 # ═══════════════════════════════════════════════════════════════════════════════
 if not st.session_state.authed:
-    st.markdown("""
+    st.markdown(f"""
     <style>
-      body, .stApp { background-color: #09090b; }
-      .stButton > button {
-        background: #3b82f6 !important; color: #fff !important; font-weight: 700;
+      body, .stApp {{ background-color: {Brand.BG}; }}
+      .stButton > button {{
+        background: {Brand.GOLD} !important; color: #fff !important; font-weight: 700;
         border: none; border-radius: 6px; font-size: 15px;
-      }
-      .stButton > button:hover { background: #2563eb !important; }
-      .stTextInput > div > div > input {
-        background: #18181b; border: 1px solid #3f3f46;
-        color: #fafafa; border-radius: 6px; padding: 10px 14px;
-      }
+      }}
+      .stButton > button:hover {{ background: {Brand.GOLD_HOVER} !important; }}
+      .stTextInput > div > div > input {{
+        background: {Brand.SURFACE}; border: 1px solid {Brand.BORDER};
+        color: {Brand.TEXT}; border-radius: 6px; padding: 10px 14px;
+      }}
     </style>
     """, unsafe_allow_html=True)
 
@@ -49,25 +51,21 @@ if not st.session_state.authed:
     _, pw_col, _ = st.columns([1, 2.2, 1])
 
     with pw_col:
-        st.markdown("""
-        <div style="background:#111113;border:1px solid #27272a;border-radius:10px;
+        logo_svg = Brand.logo_svg(width=44, height=28)
+        st.markdown(f"""
+        <div style="background:{Brand.SURFACE};border:1px solid {Brand.BORDER};border-radius:10px;
                     padding:40px 36px 28px;text-align:center;">
-          <div style="margin-bottom:20px;">
-            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="22" cy="22" r="20" stroke="#3b82f6" stroke-width="2" opacity="0.3"/>
-              <circle cx="22" cy="22" r="3" fill="#3b82f6"/>
-              <line x1="22" y1="2" x2="22" y2="10" stroke="#c9a84c" stroke-width="2" stroke-linecap="round"/>
-              <line x1="22" y1="34" x2="22" y2="42" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
-              <line x1="2" y1="22" x2="10" y2="22" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
-              <line x1="34" y1="22" x2="42" y2="22" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
-            </svg>
+          <div style="margin-bottom:20px;">{logo_svg}</div>
+          <div style="font-family:{Brand.FONT_DISPLAY};font-size:24px;
+                      color:{Brand.TEXT};margin-bottom:6px;">
+            {Brand.PRODUCT_NAME}
           </div>
-          <div style="font-family:'DM Serif Display',Georgia,serif;font-size:24px;
-                      color:#fafafa;margin-bottom:6px;">
-            Proposal Go No-Go
+          <div style="font-size:13px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+                      color:{Brand.GOLD};margin-bottom:8px;">
+            Proposal Go / No-Go
           </div>
-          <div style="font-size:12px;color:#71717a;line-height:1.6;margin-bottom:28px;">
-            For International Development and Humanitarian Practitioners <br>
+          <div style="font-size:12px;color:{Brand.TEXT_3};line-height:1.6;margin-bottom:28px;">
+            For International Development and Humanitarian Practitioners<br>
             <em>Beta access only</em>
           </div>
         </div>
@@ -89,9 +87,9 @@ if not st.session_state.authed:
 
         st.markdown(
             f"""
-            <div style="text-align:center;margin-top:16px;font-size:12px;color:#71717a;">
+            <div style="text-align:center;margin-top:16px;font-size:12px;color:{Brand.TEXT_3};">
               <a href="mailto:{BETA_EMAIL}?subject=Beta access request"
-                 style="color:#3b82f6;font-weight:600;text-decoration:none;">
+                 style="color:{Brand.GOLD};font-weight:600;text-decoration:none;">
                 Request beta access
               </a>
             </div>
@@ -101,32 +99,26 @@ if not st.session_state.authed:
 
     st.stop()
 
-# ── Dark + yellow theme ─────────────────────────────────────────────────────
-st.markdown("""
+# ── Navisignal theme ──────────────────────────────────────────────────────────
+st.markdown(f"<style>{CSS.full_stylesheet()}</style>", unsafe_allow_html=True)
+st.markdown(f"""
 <style>
-  body, .stApp { background-color: #1a1a1a; color: #e8e8e8; }
-  section[data-testid="stSidebar"] { background-color: #222222; }
-  .block-container { padding-top: 2rem; }
-  .card {
-    background: #2a2a2a; border: 1px solid #333; border-radius: 8px;
+  .block-container {{ padding-top: 2rem !important; max-width: 100% !important; }}
+  .card {{
+    background: {Brand.SURFACE}; border: 1px solid {Brand.BORDER}; border-radius: 8px;
     padding: 1.2rem 1.4rem; margin-bottom: 1rem;
-  }
-  .section-title { color: #f5c518; font-size: 1rem; font-weight: 700; margin-bottom: .6rem; }
-  .verdict-go     { color: #4caf50; font-size: 2rem; font-weight: 900; }
-  .verdict-caution{ color: #f5c518; font-size: 2rem; font-weight: 900; }
-  .verdict-nogo   { color: #f44336; font-size: 2rem; font-weight: 900; }
-  .score-pct { font-size: 3rem; font-weight: 900; color: #f5c518; }
-  label, .stSlider label { color: #aaaaaa !important; }
-  h1, h2, h3 { color: #f5c518; }
-  .stButton > button {
-    background: #f5c518; color: #1a1a1a; font-weight: 700;
-    border: none; border-radius: 6px;
-  }
-  .stButton > button:hover { background: #e6b800; }
+  }}
+  .section-title {{ color: {Brand.GOLD}; font-size: 1rem; font-weight: 700; margin-bottom: .6rem; }}
+  .verdict-go      {{ color: {Brand.GREEN}; font-size: 2rem; font-weight: 900; }}
+  .verdict-caution {{ color: {Brand.AMBER}; font-size: 2rem; font-weight: 900; }}
+  .verdict-nogo    {{ color: {Brand.RED};   font-size: 2rem; font-weight: 900; }}
+  .score-pct {{ font-size: 3rem; font-weight: 900; color: {Brand.GOLD}; }}
+  label, .stSlider label {{ color: {Brand.TEXT_2} !important; }}
+  h1, h2, h3 {{ color: {Brand.GOLD}; }}
 </style>
 """, unsafe_allow_html=True)
 
-# ── Sections & questions ────────────────────────────────────────────────────
+# ── Sections & questions ─────────────────────────────────────────────────────
 SECTIONS = [
     {
         "key": "strategic_fit", "label": "Strategic Fit", "icon": "◎",
@@ -168,7 +160,7 @@ SECTIONS = [
 
 LABELS = {1: "Very Low", 2: "Low", 3: "Moderate", 4: "High", 5: "Very High"}
 
-# ── Session state ───────────────────────────────────────────────────────────
+# ── Session state ─────────────────────────────────────────────────────────────
 for sec in SECTIONS:
     for i in range(len(sec["questions"])):
         k = f"{sec['key']}_{i}"
@@ -178,23 +170,10 @@ for sec in SECTIONS:
 # ═══════════════════════════════════════════════════════════════════════════════
 # HEADER
 # ═══════════════════════════════════════════════════════════════════════════════
-st.markdown("""
-<div style="border-bottom:1px solid #27272a;padding:14px 0 14px;
-            display:flex;align-items:center;justify-content:space-between;
-            margin-bottom:4px;">
-  <div style="font-family:'DM Serif Display',Georgia,serif;font-size:18px;color:#fafafa;">
-    Navisignal
-    <span style="font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;
-                 letter-spacing:0.1em;text-transform:uppercase;color:#c9a84c;
-                 border:1px solid #c9a84c;border-radius:9999px;
-                 padding:2px 8px;margin-left:8px;">Beta</span>
-  </div>
-  <div style="text-align:right;">
-    <div style="font-family:'DM Serif Display',Georgia,serif;font-size:15px;color:#fafafa;">Proposal Go / No-Go</div>
-    <div style="font-size:11px;color:#71717a;margin-top:1px;">For International Development &amp; Humanitarian Practitioners</div>
-  </div>
-</div>
-""", unsafe_allow_html=True)
+st.markdown(
+    HTML.app_header("Proposal Go / No-Go", "For International Development & Humanitarian Practitioners"),
+    unsafe_allow_html=True,
+)
 
 left, right = st.columns([52, 48])
 
@@ -246,31 +225,31 @@ with right:
     overall_pct = round(100 * total_points / max_points)
 
     if overall_pct >= 70:
-        verdict, css, rec = "GO ✅", "verdict-go", "Strong alignment. Proceed with proposal."
+        verdict, css_cls, rec = "GO ✅", "verdict-go", "Strong alignment. Proceed with proposal."
     elif overall_pct >= 50:
-        verdict, css, rec = "PROCEED WITH CAUTION ⚠️", "verdict-caution", \
+        verdict, css_cls, rec = "PROCEED WITH CAUTION ⚠️", "verdict-caution", \
             "Mixed signals. Address weak areas before committing."
     else:
-        verdict, css, rec = "NO-GO ❌", "verdict-nogo", \
+        verdict, css_cls, rec = "NO-GO ❌", "verdict-nogo", \
             "Significant gaps identified. Do not pursue at this time."
 
     # ── Verdict card ────────────────────────────────────────────────────────
     st.markdown("### Overall Verdict")
     st.markdown(f"<div class='card'>"
-                f"<div class='{css}'>{verdict}</div>"
+                f"<div class='{css_cls}'>{verdict}</div>"
                 f"<div class='score-pct'>{overall_pct}%</div>"
-                f"<p style='color:#aaaaaa'>{rec}</p>"
+                f"<p style='color:{Brand.TEXT_2}'>{rec}</p>"
                 f"</div>", unsafe_allow_html=True)
 
     # ── Section breakdown ───────────────────────────────────────────────────
     st.markdown("### Section Breakdown")
     for v in section_scores.values():
         bar_w = v["pct"]
-        color = "#4caf50" if bar_w >= 70 else ("#f5c518" if bar_w >= 50 else "#f44336")
+        color = Brand.GREEN if bar_w >= 70 else (Brand.AMBER if bar_w >= 50 else Brand.RED)
         st.markdown(
             f"<div class='card'>"
             f"<b>{v['icon']} {v['label']}</b> — {v['pct']}% ({v['score']}/{v['max']})<br>"
-            f"<div style='background:#333;border-radius:4px;height:10px;margin-top:6px'>"
+            f"<div style='background:{Brand.BORDER};border-radius:4px;height:10px;margin-top:6px'>"
             f"<div style='width:{bar_w}%;background:{color};height:10px;border-radius:4px'></div>"
             f"</div></div>",
             unsafe_allow_html=True
@@ -293,18 +272,17 @@ with right:
                                 leftMargin=2*cm, rightMargin=2*cm,
                                 topMargin=2*cm, bottomMargin=2*cm)
         styles = getSampleStyleSheet()
-        yellow = colors.HexColor("#f5c518")
-        dark   = colors.HexColor("#1a1a1a")
+        rl = ReportLabColors.palette()
         story  = []
 
         title_style = ParagraphStyle("T", parent=styles["Title"],
-                                     textColor=yellow, backColor=dark,
+                                     textColor=rl["GOLD"], backColor=rl["DARK"],
                                      fontSize=18, spaceAfter=12)
         h2_style    = ParagraphStyle("H2", parent=styles["Heading2"],
-                                     textColor=yellow, fontSize=13, spaceAfter=6)
+                                     textColor=rl["GOLD"], fontSize=13, spaceAfter=6)
         body_style  = ParagraphStyle("B", parent=styles["Normal"],
-                                     textColor=colors.HexColor("#e8e8e8"),
-                                     backColor=dark, fontSize=10, spaceAfter=4)
+                                     textColor=rl["TEXT_2"],
+                                     backColor=rl["DARK"], fontSize=10, spaceAfter=4)
 
         story.append(Paragraph("Proposal Go / No-Go Assessment Report", title_style))
         story.append(Spacer(1, 0.3*cm))
@@ -319,8 +297,8 @@ with right:
         ]
         t = Table(meta, colWidths=[4*cm, 13*cm])
         t.setStyle(TableStyle([
-            ("TEXTCOLOR", (0,0), (-1,-1), colors.HexColor("#e8e8e8")),
-            ("BACKGROUND", (0,0), (-1,-1), dark),
+            ("TEXTCOLOR", (0,0), (-1,-1), rl["TEXT_2"]),
+            ("BACKGROUND", (0,0), (-1,-1), rl["DARK"]),
             ("FONTNAME", (0,0), (0,-1), "Helvetica-Bold"),
             ("FONTSIZE", (0,0), (-1,-1), 10),
             ("BOTTOMPADDING", (0,0), (-1,-1), 4),
@@ -339,16 +317,16 @@ with right:
         tdata.append(["TOTAL", f"{total_points}/{max_points}", f"{overall_pct}%"])
         bt = Table(tdata, colWidths=[9*cm, 4*cm, 4*cm])
         bt.setStyle(TableStyle([
-            ("BACKGROUND", (0,0), (-1,0), yellow),
-            ("TEXTCOLOR", (0,0), (-1,0), dark),
-            ("BACKGROUND", (0,1), (-1,-2), dark),
-            ("BACKGROUND", (0,-1), (-1,-1), colors.HexColor("#333333")),
-            ("TEXTCOLOR", (0,1), (-1,-1), colors.HexColor("#e8e8e8")),
+            ("BACKGROUND", (0,0), (-1,0), rl["GOLD"]),
+            ("TEXTCOLOR", (0,0), (-1,0), rl["DARK"]),
+            ("BACKGROUND", (0,1), (-1,-2), rl["DARK"]),
+            ("BACKGROUND", (0,-1), (-1,-1), rl["SURFACE"]),
+            ("TEXTCOLOR", (0,1), (-1,-1), rl["TEXT_2"]),
             ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"),
             ("FONTNAME", (0,-1), (-1,-1), "Helvetica-Bold"),
-            ("GRID", (0,0), (-1,-1), 0.5, colors.HexColor("#444444")),
+            ("GRID", (0,0), (-1,-1), 0.5, rl["BORDER"]),
             ("FONTSIZE", (0,0), (-1,-1), 10),
-            ("ROWBACKGROUNDS", (0,1), (-1,-2), [dark, colors.HexColor("#2a2a2a")]),
+            ("ROWBACKGROUNDS", (0,1), (-1,-2), [rl["DARK"], rl["SURFACE"]]),
         ]))
         story.append(bt)
 
@@ -360,3 +338,5 @@ with right:
         pdf = build_pdf()
         fname = f"GoNoGo_{(org or 'report').replace(' ','_')}_{datetime.today().strftime('%Y%m%d')}.pdf"
         st.download_button("📄 Save PDF", data=pdf, file_name=fname, mime="application/pdf")
+
+st.markdown(HTML.footer(), unsafe_allow_html=True)
